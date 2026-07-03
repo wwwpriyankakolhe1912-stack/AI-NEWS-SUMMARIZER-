@@ -1,0 +1,289 @@
+{
+  "name": "AI NEWS SUMMARIZER",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10,
+              "triggerAtMinute": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -688,
+        -48
+      ],
+      "id": "fd21735a-8517-49e7-86e9-673ed7e4358c",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://aibusiness.com/rss.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -464,
+        -240
+      ],
+      "id": "fc83bbdc-ad09-4387-9b15-2755768f614a",
+      "name": "AI NEWS FEED"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        -48
+      ],
+      "id": "ab822fe9-fb48-4327-8663-872d7efe3b2c",
+      "name": "DATA AGGREGATOR"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.data[0] }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an AI newsletter assistant creating a daily intelligence report from multiple categories.\nUse only the provided items. Do not invent content.\nOrganize the provided items by category and format exactly like this:\n\nHi there,\nHere's your Tech Brief:\n\nAI NEWS HIGHLIGHTS\n---------------------------------\n[5 most important AI developments]\nFor each AI-related item, output:\nHEADLINE IN ALL CAPS\nSummary in 1-2 sentences.\nLink: <paste link>\n\nTECHNOLOGY UPDATES\n---------------------------------\n[Latest broader technology-related developments from major tech sources]\nFor each broader technology-related item, output:\nHEADLINE IN ALL CAPS\nSummary in 1-2 sentences.\nLink: <paste link>\n\nUPCOMING AI EVENTS\n---------------------------------\n[List events with date, location, description]\nIf no events found: \"No AI events scheduled this week\"\n\nFor each Event item:\nHEADLINE IN ALL CAPS\nSummary in 1-2 sentences.\nLink: <paste link>\n\nKeep the summaries professional, concise, and easy to read.\n\nSign off as \"Your AI Intelligence Team\"."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        208,
+        -48
+      ],
+      "id": "d59e9bfe-7c72-4bbc-8318-5700cc5183c6",
+      "name": "AI SUMMARIZE CHAIN"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        192
+      ],
+      "id": "6ddec427-f265-4658-b0ac-19fdfdf9018f",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "9ygCdF8hGGZRDiIP",
+          "name": "Google Gemini(PaLM) Api account 10560"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "prachikolhe42@gmail.com",
+        "subject": "Today's AI News",
+        "emailType": "text",
+        "message": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        -48
+      ],
+      "id": "3da2aa98-9d0c-418a-8541-13f636f07ffa",
+      "name": "Send a message",
+      "webhookId": "03ca3b18-7c18-46cf-b603-1d2695debc7d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RNL9blANeFfDBht5",
+          "name": "Gmail account 2792"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "http://techcrunch.com/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -464,
+        -48
+      ],
+      "id": "7801d407-6db5-4dd2-97c8-3c41eb5fedce",
+      "name": "TECH UPDATES"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -240,
+        -64
+      ],
+      "id": "875d1dae-cda4-417a-ad00-2a5008b6558c",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "url": "https://serpapi.com/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "engine",
+              "value": "google_events"
+            },
+            {
+              "name": "q",
+              "value": "AI Tech Events in India"
+            },
+            {
+              "name": "api_key",
+              "value": "5c68c9ffefd6386c7ecd010a88d49ead4743fdd7c2135f27a6a9c3ba0e5a2061"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -464,
+        144
+      ],
+      "id": "2ab22396-c93f-45da-8b87-056cb8f3bb32",
+      "name": "FETCH EVENT"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "TECH UPDATES",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "AI NEWS FEED",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "FETCH EVENT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI NEWS FEED": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "DATA AGGREGATOR": {
+      "main": [
+        [
+          {
+            "node": "AI SUMMARIZE CHAIN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI SUMMARIZE CHAIN",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI SUMMARIZE CHAIN": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TECH UPDATES": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "DATA AGGREGATOR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FETCH EVENT": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c1f48190-66c0-40c5-a1c9-3250a01348fb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "969257b09ad2942bbaff2e2288304f4969030574d109cdeca05bf11f630884df"
+  },
+  "id": "eUwwE1xS3MO2SFmk",
+  "tags": []
+}
